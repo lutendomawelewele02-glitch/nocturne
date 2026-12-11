@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOCTURNE // 90-DAY SENTINEL — Macro Signal Terminal</title>
+  <meta name="claude:search" content="A dark macro-economic signal terminal called Nocturne 90-Day Sentinel. Clients sign in with an email for a 90-day pass and see BUY/SELL signals for high-impact economic events on pairs like XAUUSD and NAS100. Has background themes, accent colors, gliding bat silhouettes and an admin console." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #000000;
+      --bg-card: rgba(11, 14, 22, 0.9);
+      --bg-elevated: rgba(18, 22, 34, 0.96);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --header-bg: rgba(0, 0, 0, 0.86);
+      --input-bg: rgba(0, 0, 0, 0.78);
+      --theme-accent: #D4AF37;
+      --theme-accent-bright: #FBBF24;
+      --theme-accent-soft: rgba(212, 175, 55, 0.14);
+      --theme-accent-border: rgba(212, 175, 55, 0.44);
+      --theme-accent-glow: rgba(212, 175, 55, 0.22);
+      --neon-buy: #00FF66;
+      --neon-sell: #FF1E42;
+      --effective-accent: var(--theme-accent-bright);
+      --effective-border: var(--theme-accent-border);
+      --effective-soft: var(--theme-accent-soft);
+      --effective-glow: var(--theme-accent-glow);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(255, 255, 255, 0.12);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      pointer-events: auto;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    button, [role="button"], input, select, a, label {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+    }
+
+    input[type="email"], input[type="password"], input[type="text"], select {
+      cursor: text;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Non-blocking background canvas with gliding Batman silhouettes */
+    #batmanCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none !important;
+      display: block;
+      background-color: var(--bg-void);
+      transition: background-color 0.22s ease;
+    }
+
+    /* Main interactive app shell */
+    #app-shell {
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      min-height: 100vh;
+    }
+
+    /* Modals: strictly closed by default with display:none, flex when .is-open is set */
+    .terminal-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: auto;
+      background-color: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .terminal-modal.is-open {
+      display: flex;
+    }
+
+    .terminal-modal-box {
+      pointer-events: auto;
+      position: relative;
+      z-index: 41;
+    }
+
+    .terminal-header {
+      background-color: var(--header-bg);
+      border-color: var(--border-subtle);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      pointer-events: auto;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .glass-elevated {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      pointer-events: auto;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .surface-inset {
+      background-color: var(--input-bg);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .text-main {
+      color: var(--text-primary);
+    }
+
+    .text-sub {
+      color: var(--text-secondary);
+    }
+
+    .text-dim {
+      color: var(--text-muted);
+    }
+
+    .theme-accent-text {
+      color: var(--effective-accent);
+      transition: color 0.22s ease;
+    }
+
+    .theme-accent-btn {
+      background: linear-gradient(135deg, var(--effective-accent), var(--theme-accent));
+      color: #000000;
+      box-shadow: 0 8px 24px var(--effective-glow);
+      transition: filter 0.18s ease, transform 0.12s ease, box-shadow 0.22s ease;
+    }
+
+    .theme-accent-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .theme-pill {
+      border-color: var(--effective-border);
+      background-color: var(--effective-soft);
+      color: var(--effective-accent);
+      transition: all 0.22s ease;
+    }
+
+    .brand-bat-badge {
+      border-color: var(--effective-border);
+      background-color: var(--effective-soft);
+      color: var(--effective-accent);
+      box-shadow: 0 0 18px var(--effective-glow);
+      transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* Dynamic BUY (#00FF66) / SELL (#FF1E42) signal illumination */
+    .signal-glow-buy {
+      border-color: rgba(0, 255, 102, 0.78) !important;
+      box-shadow: 0 0 28px rgba(0, 255, 102, 0.3), inset 0 0 16px rgba(0, 255, 102, 0.1);
+      animation: pulseBuy 2.2s ease-in-out infinite;
+    }
+
+    .signal-glow-sell {
+      border-color: rgba(255, 30, 66, 0.82) !important;
+      box-shadow: 0 0 28px rgba(255, 30, 66, 0.32), inset 0 0 16px rgba(255, 30, 66, 0.11);
+      animation: pulseSell 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseBuy {
+      0%, 100% { box-shadow: 0 0 22px rgba(0, 255, 102, 0.24), inset 0 0 12px rgba(0, 255, 102, 0.07); }
+      50% { box-shadow: 0 0 36px rgba(0, 255, 102, 0.4), inset 0 0 20px rgba(0, 255, 102, 0.13); }
+    }
+
+    @keyframes pulseSell {
+      0%, 100% { box-shadow: 0 0 22px rgba(255, 30, 66, 0.26), inset 0 0 12px rgba(255, 30, 66, 0.08); }
+      50% { box-shadow: 0 0 36px rgba(255, 30, 66, 0.42), inset 0 0 20px rgba(255, 30, 66, 0.15); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Non-blocking background canvas with gliding Batman silhouettes -->
+  <canvas id="batmanCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast feedback banner (pointer-events: none so clicks pass straight through) -->
+  <div id="toast-banner" class="pointer-events-none fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl backdrop-blur-md"></div>
+
+  <!-- Main interactive app shell -->
+  <div id="app-shell" class="flex flex-col">
+    <!-- Top Header -->
+    <header class="terminal-header sticky top-0 z-30 border-b backdrop-blur-xl">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div id="header-bat-badge" class="brand-bat-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border" title="NOCTURNE Batman Emblem">
+            <!-- Batman silhouette emblem -->
+            <svg class="h-6 w-6" viewBox="0 0 64 32" fill="currentColor" aria-hidden="true">
+              <path d="M32 6.5L34.4 11.5L37.2 6.2L38.6 11.2C45.5 9.6 54.5 9.8 63 14.5C57.8 18.8 53.5 20.5 49.2 19.2C47.5 23.8 43.2 25.4 39.2 22.8C37.2 25.6 34.6 26.8 32 27.2C29.4 26.8 26.8 25.6 24.8 22.8C20.8 25.4 16.5 23.8 14.8 19.2C10.5 20.5 6.2 18.8 1 14.5C9.5 9.8 18.5 9.6 25.4 11.2L26.8 6.2L29.6 11.5L32 6.5Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-main text-sm font-extrabold tracking-wider sm:text-base">NOCTURNE // 90-DAY SENTINEL</h1>
+              <span class="theme-pill rounded-md border px-1.5 py-0.5 font-mono-num text-[10px] font-bold">90D</span>
+              <span id="header-sync-pill" class="rounded-md border border-emerald-400/35 bg-emerald-500/10 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-emerald-400">
+                CLOUD READY
+              </span>
+            </div>
+            <p class="text-dim text-[11px]">High-Impact (3-Bull) Only &bull; 1H Signal Unlock</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Background Theme Switcher: Black, White, Slate, Crimson -->
+          <div class="surface-inset flex items-center gap-1 rounded-xl border px-1.5 py-1 font-mono-num text-[10px]" role="group" aria-label="Background Theme Switcher">
+            <span class="text-dim px-1 font-bold uppercase">BG</span>
+            <button type="button" id="bg-btn-black" data-action="set-bg" data-bg="black" title="Pitch Black (#000000)" class="bg-theme-btn rounded-lg border px-2 py-1 font-bold">Black</button>
+            <button type="button" id="bg-btn-white" data-action="set-bg" data-bg="white" title="Crisp White (#FFFFFF)" class="bg-theme-btn rounded-lg border px-2 py-1 font-bold">White</button>
+            <button type="button" id="bg-btn-slate" data-action="set-bg" data-bg="slate" title="Obsidian Slate (#090D16)" class="bg-theme-btn rounded-lg border px-2 py-1 font-bold">Slate</button>
+            <button type="button" id="bg-btn-crimson" data-action="set-bg" data-bg="crimson" title="Midnight Crimson (#120408)" class="bg-theme-btn rounded-lg border px-2 py-1 font-bold">Crimson</button>
+          </div>
+
+          <!-- Accent Theme Color Switcher -->
+          <div class="surface-inset flex items-center gap-1.5 rounded-xl border px-2 py-1.5" role="group" aria-label="Accent Theme Color Switcher">
+            <button type="button" id="theme-dot-gold" data-action="set-theme" data-theme="gold" title="Gotham Gold" class="theme-dot h-4 w-4 rounded-full bg-amber-400 ring-offset-1"></button>
+            <button type="button" id="theme-dot-emerald" data-action="set-theme" data-theme="emerald" title="Neon Emerald" class="theme-dot h-4 w-4 rounded-full bg-emerald-400 ring-offset-1"></button>
+            <button type="button" id="theme-dot-crimson" data-action="set-theme" data-theme="crimson" title="Crimson Shadow" class="theme-dot h-4 w-4 rounded-full bg-rose-500 ring-offset-1"></button>
+            <button type="button" id="theme-dot-cobalt" data-action="set-theme" data-theme="cobalt" title="Cobalt Night" class="theme-dot h-4 w-4 rounded-full bg-sky-400 ring-offset-1"></button>
+          </div>
+
+          <!-- SAST Clock -->
+          <div class="surface-inset hidden rounded-xl border px-3 py-1.5 text-right sm:block">
+            <div id="header-clock" class="text-main font-mono-num text-xs font-bold">20:37:00 SAST</div>
+            <div id="header-date" class="text-dim font-mono-num text-[10px]">THU, 10 DEC 2026</div>
+          </div>
+
+          <!-- Active License Chip -->
+          <div id="header-license-chip" class="hidden items-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 font-mono-num text-[11px] font-bold text-emerald-400">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span id="header-license-label">90D ACTIVE</span>
+          </div>
+
+          <!-- Switch User / Sign Out button -->
+          <button
+            id="header-switch-user-btn"
+            type="button"
+            data-action="switch-user"
+            class="surface-inset text-sub hidden rounded-xl border px-3.5 py-2 text-xs font-semibold transition hover:opacity-90"
+          >
+            Switch User
+          </button>
+
+          <!-- Admin button -->
+          <button
+            id="header-admin-btn"
+            type="button"
+            data-action="open-admin"
+            class="theme-pill rounded-xl border px-3.5 py-2 text-xs font-bold transition hover:brightness-110"
+          >
+            Admin
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <!-- GATE VIEW: Manual sign-in only (never auto-logs in on load or refresh) -->
+      <section id="gate-view" class="mx-auto max-w-xl space-y-5">
+        <div class="glass-panel p-6 sm:p-8 shadow-2xl">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <span class="theme-pill inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono-num text-[11px] font-bold uppercase tracking-wider">
+              <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+              90-Day Client License Gate
+            </span>
+            <span class="text-dim font-mono-num text-[11px]">MANUAL SIGN-IN</span>
+          </div>
+
+          <h2 class="text-main text-xl font-extrabold tracking-tight sm:text-2xl">
+            Client Email &amp; 90-Day Pass Activation
+          </h2>
+          <p class="text-sub mt-2 text-xs leading-relaxed sm:text-sm">
+            Enter your email address and click <strong class="text-main">Activate 90-Day Pass</strong>. Once approved in Admin for <strong class="theme-accent-text">90 calendar days</strong>, your pass stays active until expiration or renewal without re-approval.
+          </p>
+
+          <form id="client-signin-form" class="mt-6 space-y-4">
+            <div>
+              <label for="client-email-input" class="text-dim mb-1.5 block font-mono-num text-[11px] font-semibold uppercase tracking-wider">
+                Client Email Address
+              </label>
+              <input
+                id="client-email-input"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="client@example.com"
+                class="surface-inset w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:opacity-95"
+              />
+            </div>
+
+            <button
+              id="activate-pass-btn"
+              type="submit"
+              class="theme-accent-btn w-full rounded-xl px-5 py-3.5 text-xs font-extrabold uppercase tracking-wider active:scale-[0.99]"
+            >
+              Activate 90-Day Pass
+            </button>
+          </form>
+
+          <div id="gate-status-box" class="surface-inset text-sub mt-5 rounded-xl border p-4 text-xs leading-relaxed">
+            Enter a client email above to verify or register a 90-day pass. No session is restored automatically on load or refresh.
+          </div>
+
+          <!-- Saved emails on this device -->
+          <div id="saved-emails-section" class="mt-5 hidden border-t border-white/10 pt-4">
+            <div class="text-dim mb-2 font-mono-num text-[10px] font-bold uppercase tracking-wider">
+              Recorded Emails on Device (Tap to Select, Then Click Activate)
+            </div>
+            <div id="saved-emails-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLIENT SIGNAL DASHBOARD -->
+      <section id="signals-view" class="hidden space-y-6">
+        <div class="glass-panel p-5 sm:p-6">
+          <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-md border border-emerald-400/45 bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase text-emerald-400">
+                  90-Day Pass Active
+                </span>
+                <span id="session-client-email" class="text-main font-mono-num text-xs font-bold"></span>
+              </div>
+              <p class="text-dim text-xs">
+                Signals unlock <strong class="text-sub">1 hour (3600s)</strong> before release for <strong class="theme-accent-text">High-Importance (3-Bull)</strong> events only.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div class="surface-inset rounded-xl border px-3 py-2">
+                <div class="text-dim font-mono-num text-[10px] uppercase">Remaining</div>
+                <div id="session-days-left" class="mt-0.5 font-mono-num text-sm font-extrabold text-emerald-400">--d</div>
+              </div>
+              <div class="surface-inset rounded-xl border px-3 py-2">
+                <div class="text-dim font-mono-num text-[10px] uppercase">Approved</div>
+                <div id="session-approved-date" class="text-main mt-0.5 font-mono-num text-xs font-bold">--</div>
+              </div>
+              <div class="surface-inset rounded-xl border px-3 py-2">
+                <div class="text-dim font-mono-num text-[10px] uppercase">Expires</div>
+                <div id="session-expiry-date" class="theme-accent-text mt-0.5 font-mono-num text-xs font-bold">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div class="space-y-2">
+              <div class="text-dim font-mono-num text-[10px] font-bold uppercase tracking-wider">
+                Pair Selector
+              </div>
+              <div id="pair-selector-group" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 font-mono-num text-[11px]">
+              <button
+                type="button"
+                id="importance-filter-btn"
+                data-action="toggle-importance-info"
+                class="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 font-bold text-rose-400"
+              >
+                HIGH IMPORTANCE ONLY (&#x1F402;&#x1F402;&#x1F402;)
+              </button>
+              <span id="skipped-filter-badge" class="surface-inset text-sub rounded-lg border px-2.5 py-1.5">
+                Non-Important Skipped: 0
+              </span>
+              <button
+                type="button"
+                id="sync-calendar-btn"
+                data-action="sync-calendar"
+                class="theme-pill rounded-lg border px-3 py-1.5 font-bold transition hover:brightness-110"
+              >
+                Sync Calendar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming High-Impact Events -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-main text-sm font-extrabold uppercase tracking-wider sm:text-base">
+              Upcoming High-Impact Events &mdash; <span id="active-pair-heading" class="theme-accent-text">XAUUSD</span>
+            </h3>
+            <span id="upcoming-count-badge" class="surface-inset text-sub rounded-lg border px-2.5 py-1 font-mono-num text-xs font-bold">
+              0 Events
+            </span>
+          </div>
+          <div id="upcoming-events-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+        </div>
+
+        <!-- Recently Released December 2026 Archive -->
+        <div class="space-y-3 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-dim text-xs font-bold uppercase tracking-wider">
+              Recently Released &mdash; December 2026 (Through Thu, 10 Dec 2026 &bull; 20:37 SAST)
+            </h3>
+            <span id="released-count-badge" class="text-dim font-mono-num text-[11px]">0 Released</span>
+          </div>
+          <div id="released-events-grid" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADMIN AUTHENTICATION MODAL (No password hint in UI) -->
+  <div id="admin-auth-modal" class="terminal-modal items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="admin-auth-title">
+    <div id="admin-auth-box" class="terminal-modal-box glass-elevated w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="admin-auth-title" class="theme-accent-text text-sm font-extrabold uppercase tracking-wider">Admin Access</h3>
+        <button
+          id="close-admin-auth-btn"
+          type="button"
+          data-action="close-admin-auth"
+          class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-400 hover:bg-white/10 hover:text-white"
+        >
+          Close
+        </button>
+      </div>
+      <form id="admin-auth-form" class="mt-4 space-y-4">
+        <div>
+          <label for="admin-password-input" class="mb-1.5 block font-mono-num text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Password
+          </label>
+          <input
+            id="admin-password-input"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter password"
+            class="w-full rounded-xl border border-white/15 bg-black/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-white/40"
+          />
+        </div>
+        <button
+          id="admin-unlock-submit-btn"
+          type="submit"
+          class="theme-accent-btn w-full rounded-xl px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider"
+        >
+          Unlock Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN CONSOLE / DRAWER MODAL -->
+  <div id="admin-drawer-modal" class="terminal-modal items-start justify-center py-6" role="dialog" aria-modal="true" aria-labelledby="admin-console-title">
+    <div id="admin-drawer-box" class="terminal-modal-box glass-elevated w-full max-w-4xl p-5 sm:p-7 shadow-2xl space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="admin-console-title" class="text-base font-extrabold uppercase tracking-wider text-white sm:text-lg">
+              NOCTURNE // Admin &amp; Vault Console
+            </h2>
+            <span id="admin-cloud-status-badge" class="rounded bg-white/10 px-2.5 py-0.5 font-mono-num text-[10px] font-bold text-slate-300">
+              LOCAL OFFLINE MODE
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            One-click 90-day client approval, instant Client Signal Dashboard routing, and private vault event management.
+          </p>
+        </div>
+        <button
+          id="lock-admin-btn"
+          type="button"
+          data-action="lock-admin"
+          class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25"
+        >
+          Lock Admin
+        </button>
+      </div>
+
+      <!-- Vault Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+        <button
+          type="button"
+          id="vault-tab-clients"
+          data-action="vault-tab"
+          data-tab="clients"
+          class="theme-pill rounded-lg border px-3.5 py-1.5 font-mono-num text-xs font-bold"
+        >
+          Client Licenses (90d)
+        </button>
+        <button
+          type="button"
+          id="vault-tab-events"
+          data-action="vault-tab"
+          data-tab="events"
+          class="rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono-num text-xs font-bold text-slate-300 hover:text-white"
+        >
+          Vault Events &amp; Figures
+        </button>
+      </div>
+
+      <!-- TAB 1: Client Licenses -->
+      <div id="vault-panel-clients" class="space-y-5">
+        <form id="admin-quick-approve-form" class="rounded-xl border border-white/15 bg-black/65 p-4">
+          <div class="theme-accent-text mb-2 font-mono-num text-[11px] font-bold uppercase tracking-wider">
+            Approve Client Email Once (90 Calendar Days)
+          </div>
+          <div class="flex flex-col gap-2.5 sm:flex-row">
+            <input
+              id="admin-new-client-email"
+              type="email"
+              required
+              placeholder="client@example.com"
+              class="flex-1 rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-white/40"
+            />
+            <button
+              id="admin-quick-approve-btn"
+              type="submit"
+              class="rounded-xl bg-emerald-400 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-black transition hover:bg-emerald-300"
+            >
+              Approve (90d)
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">
+              Client Emails &amp; 90-Day Licenses
+            </h3>
+            <span id="admin-client-count" class="theme-accent-text font-mono-num text-xs font-bold">0 Emails</span>
+          </div>
+          <div id="admin-clients-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Vault Events -->
+      <div id="vault-panel-events" class="hidden space-y-4">
+        <form id="admin-add-event-form" class="rounded-xl border border-white/15 bg-black/65 p-4 space-y-3">
+          <div class="theme-accent-text font-mono-num text-[11px] font-bold uppercase tracking-wider">
+            Add High-Impact Event (3-Bull) to Vault
+          </div>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <select id="new-ev-currency" class="rounded-lg border border-white/15 bg-black px-3 py-2 font-mono-num text-xs text-white">
+              <option value="USD">USD</option>
+              <option value="GBP">GBP</option>
+              <option value="EUR">EUR</option>
+              <option value="JPY">JPY</option>
+            </select>
+            <input id="new-ev-title" type="text" required placeholder="Event Title (e.g. U.S. Core PCE)" class="rounded-lg border border-white/15 bg-black px-3 py-2 text-xs text-white placeholder-slate-500" />
+            <input id="new-ev-iso" type="text" required value="2026-12-18T15:30:00+02:00" placeholder="ISO SAST Timestamp" class="rounded-lg border border-white/15 bg-black px-3 py-2 font-mono-num text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <input id="new-ev-prev" type="text" placeholder="Previous" class="rounded-lg border border-white/15 bg-black px-3 py-2 font-mono-num text-xs text-white placeholder-slate-500" />
+            <input id="new-ev-fcst" type="text" placeholder="Forecast" class="rounded-lg border border-white/15 bg-black px-3 py-2 font-mono-num text-xs text-white placeholder-slate-500" />
+            <input id="new-ev-act" type="text" placeholder="Actual (optional)" class="rounded-lg border border-white/15 bg-black px-3 py-2 font-mono-num text-xs text-white placeholder-slate-500" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              data-action="record-skipped-non-important"
+              class="rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 font-mono-num text-[11px] text-slate-300 hover:bg-white/10"
+            >
+              + Skip Non-Important Event
+            </button>
+            <button
+              type="submit"
+              class="theme-accent-btn rounded-lg px-4 py-2 font-mono-num text-xs font-extrabold uppercase"
+            >
+              Add Event
+            </button>
+          </div>
+        </form>
+
+        <div id="admin-events-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    (function () {
+      'use strict';
+
+      const ADMIN_SECRET = 'Lutendo0214';
+      const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+      const UNLOCK_WINDOW_SEC = 3600;
+      const PAIRS = ['XAUUSD', 'NAS100', 'GBPUSD', 'EURUSD', 'USDJPY', 'US30'];
+
+      const DEFAULT_CLOUD_CONFIG = Object.freeze({
+        apiKey: 'AIzaSyDOfESmAxmFIhc5vQWkBa9TrDXaxITGKCc',
+        authDomain: 'nocturne-sentinel.firebaseapp.com',
+        projectId: 'nocturne-sentinel',
+        storageBucket: 'nocturne-sentinel.firebasestorage.app',
+        messagingSenderId: '598693365438',
+        appId: '1:598693365438:web:236b3ba1f82da5238340ef'
+      });
+
+      const THEMES = {
+        gold: {
+          accent: '#D4AF37',
+          bright: '#FBBF24',
+          soft: 'rgba(212, 175, 55, 0.14)',
+          border: 'rgba(212, 175, 55, 0.44)',
+          glow: 'rgba(212, 175, 55, 0.22)',
+          batFill: 'rgba(212, 175, 55, 0.16)',
+          batStroke: 'rgba(251, 191, 36, 0.4)',
+          batGlow: 'rgba(212, 175, 55, 0.2)',
+          wash: 'rgba(0, 0, 0, 0)'
+        },
+        emerald: {
+          accent: '#10B981',
+          bright: '#34D399',
+          soft: 'rgba(16, 185, 129, 0.14)',
+          border: 'rgba(52, 211, 153, 0.44)',
+          glow: 'rgba(16, 185, 129, 0.22)',
+          batFill: 'rgba(16, 185, 129, 0.16)',
+          batStroke: 'rgba(52, 211, 153, 0.42)',
+          batGlow: 'rgba(16, 185, 129, 0.22)',
+          wash: 'rgba(16, 185, 129, 0.025)'
+        },
+        crimson: {
+          accent: '#E11D48',
+          bright: '#FB7185',
+          soft: 'rgba(225, 29, 72, 0.15)',
+          border: 'rgba(251, 113, 133, 0.45)',
+          glow: 'rgba(225, 29, 72, 0.24)',
+          batFill: 'rgba(225, 29, 72, 0.16)',
+          batStroke: 'rgba(251, 113, 133, 0.44)',
+          batGlow: 'rgba(225, 29, 72, 0.22)',
+          wash: 'rgba(225, 29, 72, 0.025)'
+        },
+        cobalt: {
+          accent: '#0284C7',
+          bright: '#38BDF8',
+          soft: 'rgba(2, 132, 199, 0.15)',
+          border: 'rgba(56, 189, 248, 0.45)',
+          glow: 'rgba(2, 132, 199, 0.24)',
+          batFill: 'rgba(2, 132, 199, 0.16)',
+          batStroke: 'rgba(56, 189, 248, 0.44)',
+          batGlow: 'rgba(2, 132, 199, 0.22)',
+          wash: 'rgba(2, 132, 199, 0.025)'
+        }
+      };
+
+      const BG_THEMES = {
+        black: {
+          voidColor: '#000000',
+          cardBg: 'rgba(11, 14, 22, 0.9)',
+          elevatedBg: 'rgba(18, 22, 34, 0.96)',
+          borderSubtle: 'rgba(255, 255, 255, 0.12)',
+          textPrimary: '#F8FAFC',
+          textSecondary: '#CBD5E1',
+          textMuted: '#94A3B8',
+          headerBg: 'rgba(0, 0, 0, 0.86)',
+          inputBg: 'rgba(0, 0, 0, 0.78)',
+          lightMode: false
+        },
+        white: {
+          voidColor: '#FFFFFF',
+          cardBg: 'rgba(255, 255, 255, 0.88)',
+          elevatedBg: 'rgba(248, 250, 252, 0.96)',
+          borderSubtle: 'rgba(15, 23, 42, 0.16)',
+          textPrimary: '#090D16',
+          textSecondary: '#1E293B',
+          textMuted: '#475569',
+          headerBg: 'rgba(255, 255, 255, 0.88)',
+          inputBg: 'rgba(241, 245, 249, 0.92)',
+          lightMode: true
+        },
+        slate: {
+          voidColor: '#090D16',
+          cardBg: 'rgba(15, 23, 42, 0.9)',
+          elevatedBg: 'rgba(23, 35, 61, 0.96)',
+          borderSubtle: 'rgba(148, 163, 184, 0.18)',
+          textPrimary: '#F8FAFC',
+          textSecondary: '#E2E8F0',
+          textMuted: '#94A3B8',
+          headerBg: 'rgba(9, 13, 22, 0.88)',
+          inputBg: 'rgba(6, 9, 16, 0.82)',
+          lightMode: false
+        },
+        crimson: {
+          voidColor: '#120408',
+          cardBg: 'rgba(28, 7, 14, 0.9)',
+          elevatedBg: 'rgba(42, 10, 21, 0.96)',
+          borderSubtle: 'rgba(251, 113, 133, 0.2)',
+          textPrimary: '#FFF1F2',
+          textSecondary: '#FECDD3',
+          textMuted: '#FDA4AF',
+          headerBg: 'rgba(18, 4, 8, 0.88)',
+          inputBg: 'rgba(10, 2, 5, 0.84)',
+          lightMode: false
+        }
+      };
+
+      const STORAGE_KEYS = {
+        CLIENTS: 'nocturne_90d_clients_v4',
+        VAULT_EVENTS: 'nocturne_90d_vault_v4',
+        PAIR: 'nocturne_90d_pair_v4',
+        THEME: 'nocturne_90d_theme_v4',
+        BG_THEME: 'nocturne_90d_bg_theme_v4',
+        SKIPPED: 'nocturne_90d_skipped_v4'
+      };
+
+      const ANCHOR_SAST_MS = new Date('2026-12-10T20:37:00+02:00').getTime();
+      const PAGE_START_PERF = performance.now();
+
+      function nowMs() {
+        const realNow = Date.now();
+        if (realNow >= new Date('2026-12-01T00:00:00+02:00').getTime()) {
+          return realNow;
+        }
+        return ANCHOR_SAST_MS + (performance.now() - PAGE_START_PERF);
+      }
+
+      function encodeVaultPayload(obj) {
+        try {
+          const jsonStr = JSON.stringify(obj);
+          const bytes = new TextEncoder().encode(jsonStr);
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) {
+            bin += String.fromCharCode(bytes[i] ^ 0x5A);
+          }
+          return 'N90V1:' + btoa(bin);
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function decodeVaultPayload(token) {
+        try {
+          if (!token || typeof token !== 'string' || !token.startsWith('N90V1:')) return null;
+          const b64 = token.slice(6);
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i) ^ 0x5A;
+          }
+          const jsonStr = new TextDecoder().decode(bytes);
+          return JSON.parse(jsonStr);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function createDefaultEvents() {
+        return [
+          { id: 'dec04-nfp', currency: 'USD', title: 'U.S. Nonfarm Payrolls (NFP)', importance: 3, releaseIso: '2026-12-04T15:30:00+02:00', previous: '144K', forecast: '92K', actual: '-6K' },
+          { id: 'dec04-unemp', currency: 'USD', title: 'U.S. Unemployment Rate', importance: 3, releaseIso: '2026-12-04T15:30:00+02:00', previous: '4.1%', forecast: '4.1%', actual: '4.0%' },
+          { id: 'dec09-fomc', currency: 'USD', title: 'FOMC Interest Rate Decision', importance: 3, releaseIso: '2026-12-09T21:00:00+02:00', previous: '4.00%', forecast: '4.25%', actual: '4.25%' },
+          { id: 'dec10-cpi-yoy', currency: 'USD', title: 'U.S. CPI YoY (Nov)', importance: 3, releaseIso: '2026-12-10T15:30:00+02:00', previous: '3.7%', forecast: '3.7%', actual: '3.7%' },
+          { id: 'dec10-cpi-mom', currency: 'USD', title: 'U.S. CPI MoM (Nov)', importance: 3, releaseIso: '2026-12-10T15:30:00+02:00', previous: '0.4%', forecast: '-0.1%', actual: '-0.1%' },
+          { id: 'dec10-core-cpi-mom', currency: 'USD', title: 'U.S. Core CPI MoM (Nov)', importance: 3, releaseIso: '2026-12-10T15:30:00+02:00', previous: '0.3%', forecast: '0.2%', actual: '0.2%' },
+          { id: 'dec11-uk-gdp', currency: 'GBP', title: 'UK GDP (MoM)', importance: 3, releaseIso: '2026-12-11T09:00:00+02:00', previous: '0.1%', forecast: '0.1%', actual: '' },
+          { id: 'dec11-mich-sent', currency: 'USD', title: 'U.S. Michigan Consumer Sentiment (Prelim)', importance: 3, releaseIso: '2026-12-11T17:00:00+02:00', previous: '55.7', forecast: '53.0', actual: '' },
+          { id: 'dec15-ppi-mom', currency: 'USD', title: 'U.S. Producer Price Index (PPI) MoM', importance: 3, releaseIso: '2026-12-15T15:30:00+02:00', previous: '0.3%', forecast: '0.2%', actual: '' },
+          { id: 'dec16-retail-sales', currency: 'USD', title: 'U.S. Advance Monthly Retail Sales (Nov)', importance: 3, releaseIso: '2026-12-16T15:30:00+02:00', previous: '0.2%', forecast: '0.3%', actual: '' },
+          { id: 'dec17-boe', currency: 'GBP', title: 'BoE Interest Rate Decision', importance: 3, releaseIso: '2026-12-17T14:00:00+02:00', previous: '4.00%', forecast: '4.00%', actual: '' },
+          { id: 'dec17-ecb', currency: 'EUR', title: 'ECB Interest Rate Decision', importance: 3, releaseIso: '2026-12-17T15:15:00+02:00', previous: '2.65%', forecast: '2.65%', actual: '' }
+        ];
+      }
+
+      let activeSessionEmail = null;
+      let activeView = 'gate';
+      let isAdminMode = false;
+      let adminUnlocked = false;
+      let activeVaultTab = 'clients';
+
+      let cloudDb = null;
+      let cloudUser = null;
+      let cloudAppId = 'nocturne-sentinel-90d';
+      let cloudConnected = false;
+
+      let clients = loadClients();
+      let vaultToken = loadOrInitVaultToken();
+      let skippedCount = parseInt(localStorage.getItem(STORAGE_KEYS.SKIPPED) || '0', 10) || 0;
+      let selectedPair = PAIRS.includes(localStorage.getItem(STORAGE_KEYS.PAIR)) ? localStorage.getItem(STORAGE_KEYS.PAIR) : 'XAUUSD';
+      let selectedTheme = THEMES[localStorage.getItem(STORAGE_KEYS.THEME)] ? localStorage.getItem(STORAGE_KEYS.THEME) : 'gold';
+      let selectedBgTheme = BG_THEMES[localStorage.getItem(STORAGE_KEYS.BG_THEME)] ? localStorage.getItem(STORAGE_KEYS.BG_THEME) : 'black';
+      let activeSignalTint = 'NEUTRAL';
+
+      function resolveCloudConfig() {
+        try {
+          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            const envCfg = JSON.parse(__firebase_config);
+            if (envCfg && envCfg.apiKey && envCfg.projectId) return envCfg;
+          }
+        } catch (err) {}
+        return DEFAULT_CLOUD_CONFIG;
+      }
+
+      function updateSyncIndicators() {
+        const headerPill = document.getElementById('header-sync-pill');
+        const adminBadge = document.getElementById('admin-cloud-status-badge');
+        if (headerPill) {
+          if (cloudConnected && cloudUser) {
+            headerPill.className = 'rounded-md border border-emerald-400/45 bg-emerald-500/15 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-emerald-400';
+            headerPill.textContent = 'FIREBASE LIVE';
+          } else {
+            headerPill.className = 'theme-pill rounded-md border px-1.5 py-0.5 font-mono-num text-[10px] font-bold';
+            headerPill.textContent = 'FIREBASE + LOCAL';
+          }
+        }
+        if (adminBadge) {
+          if (cloudConnected && cloudUser) {
+            adminBadge.className = 'rounded bg-emerald-500/20 px-2.5 py-0.5 font-mono-num text-[10px] font-bold text-emerald-300';
+            adminBadge.textContent = 'FIREBASE LIVE SYNC';
+          } else {
+            adminBadge.className = 'rounded bg-white/10 px-2.5 py-0.5 font-mono-num text-[10px] font-bold text-slate-300';
+            adminBadge.textContent = 'LOCAL FALLBACK ACTIVE';
+          }
+        }
+      }
+
+      function mergeClientLists(localList, remoteList) {
+        const map = new Map();
+        for (const item of localList || []) {
+          if (!item || !item.email) continue;
+          const key = String(item.email).trim().toLowerCase();
+          map.set(key, { ...item, email: key });
+        }
+        for (const r of remoteList || []) {
+          if (!r || !r.email) continue;
+          const key = String(r.email).trim().toLowerCase();
+          const prev = map.get(key);
+          if (!prev) {
+            map.set(key, { ...r, email: key });
+          } else {
+            const prevTime = prev.lastActiveAt || prev.approvedAt || 0;
+            const remTime = r.lastActiveAt || r.approvedAt || 0;
+            map.set(key, {
+              email: key,
+              status: remTime >= prevTime ? (r.status || prev.status) : prev.status,
+              approvedAt: r.approvedAt || prev.approvedAt || null,
+              expiresAt: Math.max(Number(r.expiresAt) || 0, Number(prev.expiresAt) || 0) || null,
+              loginCount: Math.max(Number(r.loginCount) || 0, Number(prev.loginCount) || 0),
+              lastActiveAt: Math.max(Number(r.lastActiveAt) || 0, Number(prev.lastActiveAt) || 0) || null
+            });
+          }
+        }
+        return Array.from(map.values());
+      }
+
+      async function initDefaultFirebasePersistence() {
+        const cfg = resolveCloudConfig();
+        updateSyncIndicators();
+        if (!navigator.onLine) {
+          cloudConnected = false;
+          updateSyncIndicators();
+          return;
+        }
+        try {
+          for (const existingApp of getApps()) {
+            try { await deleteApp(existingApp); } catch (e) {}
+          }
+          const appInstance = initializeApp(cfg);
+          const authInstance = getAuth(appInstance);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(authInstance, __initial_auth_token);
+          } else {
+            await signInAnonymously(authInstance);
+          }
+          cloudUser = authInstance.currentUser;
+          if (!cloudUser) {
+            cloudConnected = false;
+            updateSyncIndicators();
+            return;
+          }
+          cloudDb = getFirestore(appInstance);
+          cloudAppId = (typeof __app_id !== 'undefined' && __app_id) ? String(__app_id) : 'nocturne-sentinel-90d';
+          cloudConnected = true;
+          updateSyncIndicators();
+
+          for (const localRec of clients) syncClientToCloud(localRec);
+
+          onSnapshot(
+            collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_clients'),
+            snap => {
+              const remoteClients = [];
+              snap.forEach(d => {
+                const data = d.data();
+                if (data && data.email) {
+                  remoteClients.push({
+                    email: String(data.email).trim().toLowerCase(),
+                    status: data.status || 'PENDING',
+                    approvedAt: data.approvedAt || null,
+                    expiresAt: data.expiresAt || null,
+                    loginCount: Number(data.loginCount) || 0,
+                    lastActiveAt: data.lastActiveAt || null
+                  });
+                }
+              });
+              clients = mergeClientLists(clients, remoteClients);
+              saveClients();
+              syncViews();
+              renderEventsView();
+              if (adminUnlocked && activeVaultTab === 'clients') renderAdminClients();
+            },
+            () => {
+              cloudConnected = false;
+              updateSyncIndicators();
+            }
+          );
+
+          onSnapshot(
+            doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_vault', 'primary'),
+            snap => {
+              if (!snap.exists()) return;
+              const data = snap.data();
+              if (data && typeof data.vaultToken === 'string' && decodeVaultPayload(data.vaultToken)) {
+                vaultToken = data.vaultToken;
+                try { localStorage.setItem(STORAGE_KEYS.VAULT_EVENTS, vaultToken); } catch (e) {}
+                renderEventsView();
+                if (adminUnlocked && activeVaultTab === 'events') renderAdminEvents();
+              }
+            },
+            () => {}
+          );
+
+          onSnapshot(
+            doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_vault', 'meta'),
+            snap => {
+              if (!snap.exists()) return;
+              const data = snap.data();
+              if (data && typeof data.skippedCount === 'number') {
+                skippedCount = Math.max(skippedCount, data.skippedCount);
+                try { localStorage.setItem(STORAGE_KEYS.SKIPPED, String(skippedCount)); } catch (e) {}
+                renderEventsView();
+              }
+            },
+            () => {}
+          );
+        } catch (err) {
+          cloudConnected = false;
+          updateSyncIndicators();
+        }
+      }
+
+      async function syncClientToCloud(rec) {
+        if (!cloudConnected || !cloudDb || !cloudUser || !rec || !rec.email) return;
+        try {
+          const cleanEmail = rec.email.trim().toLowerCase();
+          await setDoc(
+            doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_clients', encodeURIComponent(cleanEmail)),
+            {
+              email: cleanEmail,
+              status: rec.status || 'PENDING',
+              approvedAt: rec.approvedAt || null,
+              expiresAt: rec.expiresAt || null,
+              loginCount: Number(rec.loginCount) || 0,
+              lastActiveAt: rec.lastActiveAt || null
+            },
+            { merge: true }
+          );
+        } catch (err) {}
+      }
+
+      async function removeClientFromCloud(email) {
+        if (!cloudConnected || !cloudDb || !cloudUser || !email) return;
+        try {
+          await deleteDoc(
+            doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_clients', encodeURIComponent(email.trim().toLowerCase()))
+          );
+        } catch (err) {}
+      }
+
+      async function syncVaultToCloud(token) {
+        if (!cloudConnected || !cloudDb || !cloudUser) return;
+        try {
+          await setDoc(
+            doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_vault', 'primary'),
+            { vaultToken: token, updatedAt: nowMs() },
+            { merge: true }
+          );
+        } catch (err) {}
+      }
+
+      async function syncSkippedToCloud(count) {
+        if (!cloudConnected || !cloudDb || !cloudUser) return;
+        try {
+          await setDoc(
+            doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'nocturne_vault', 'meta'),
+            { skippedCount: count },
+            { merge: true }
+          );
+        } catch (err) {}
+      }
+
+      function loadOrInitVaultToken() {
+        try {
+          const existing = localStorage.getItem(STORAGE_KEYS.VAULT_EVENTS);
+          if (existing && decodeVaultPayload(existing)) return existing;
+          const encoded = encodeVaultPayload(createDefaultEvents());
+          localStorage.setItem(STORAGE_KEYS.VAULT_EVENTS, encoded);
+          return encoded;
+        } catch (err) {
+          return encodeVaultPayload(createDefaultEvents());
+        }
+      }
+
+      function getVaultEvents() {
+        const decoded = decodeVaultPayload(vaultToken);
+        return Array.isArray(decoded) ? decoded : createDefaultEvents();
+      }
+
+      function saveVaultEvents(list) {
+        vaultToken = encodeVaultPayload(list);
+        try { localStorage.setItem(STORAGE_KEYS.VAULT_EVENTS, vaultToken); } catch (err) {}
+        syncVaultToCloud(vaultToken);
+      }
+
+      function loadClients() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.CLIENTS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveClients() {
+        try { localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients)); } catch (err) {}
+      }
+
+      function saveSkippedCount() {
+        try { localStorage.setItem(STORAGE_KEYS.SKIPPED, String(skippedCount)); } catch (err) {}
+        syncSkippedToCloud(skippedCount);
+      }
+
+      function applyThemeAndSignalLighting(themeKey, signalTint) {
+        const t = THEMES[themeKey] || THEMES.gold;
+        const bg = BG_THEMES[selectedBgTheme] || BG_THEMES.black;
+        const root = document.documentElement;
+
+        root.style.setProperty('--bg-void', bg.voidColor);
+        root.style.setProperty('--bg-card', bg.cardBg);
+        root.style.setProperty('--bg-elevated', bg.elevatedBg);
+        root.style.setProperty('--border-subtle', bg.borderSubtle);
+        root.style.setProperty('--text-primary', bg.textPrimary);
+        root.style.setProperty('--text-secondary', bg.textSecondary);
+        root.style.setProperty('--text-muted', bg.textMuted);
+        root.style.setProperty('--header-bg', bg.headerBg);
+        root.style.setProperty('--input-bg', bg.inputBg);
+
+        root.style.setProperty('--theme-accent', t.accent);
+        root.style.setProperty('--theme-accent-bright', t.bright);
+        root.style.setProperty('--theme-accent-soft', t.soft);
+        root.style.setProperty('--theme-accent-border', t.border);
+        root.style.setProperty('--theme-accent-glow', t.glow);
+
+        if (signalTint === 'BUY') {
+          root.style.setProperty('--effective-accent', '#00FF66');
+          root.style.setProperty('--effective-border', 'rgba(0, 255, 102, 0.78)');
+          root.style.setProperty('--effective-soft', 'rgba(0, 255, 102, 0.16)');
+          root.style.setProperty('--effective-glow', 'rgba(0, 255, 102, 0.36)');
+        } else if (signalTint === 'SELL') {
+          root.style.setProperty('--effective-accent', '#FF1E42');
+          root.style.setProperty('--effective-border', 'rgba(255, 30, 66, 0.8)');
+          root.style.setProperty('--effective-soft', 'rgba(255, 30, 66, 0.16)');
+          root.style.setProperty('--effective-glow', 'rgba(255, 30, 66, 0.38)');
+        } else {
+          root.style.setProperty('--effective-accent', bg.lightMode ? t.accent : t.bright);
+          root.style.setProperty('--effective-border', t.border);
+          root.style.setProperty('--effective-soft', t.soft);
+          root.style.setProperty('--effective-glow', t.glow);
+        }
+
+        document.querySelectorAll('.theme-dot').forEach(dot => {
+          const dt = dot.getAttribute('data-theme');
+          if (dt === themeKey) {
+            dot.classList.add('ring-2', bg.lightMode ? 'ring-slate-900' : 'ring-white', 'scale-110');
+            dot.classList.remove(bg.lightMode ? 'ring-white' : 'ring-slate-900');
+          } else {
+            dot.classList.remove('ring-2', 'ring-white', 'ring-slate-900', 'scale-110');
+          }
+        });
+
+        document.querySelectorAll('.bg-theme-btn').forEach(btn => {
+          const bKey = btn.getAttribute('data-bg');
+          if (bKey === selectedBgTheme) {
+            btn.style.backgroundColor = 'var(--effective-accent)';
+            btn.style.color = '#000000';
+            btn.style.borderColor = 'var(--effective-accent)';
+          } else {
+            btn.style.backgroundColor = 'transparent';
+            btn.style.color = bg.textSecondary;
+            btn.style.borderColor = 'transparent';
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttr(str) {
+        return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function formatShortDate(ms) {
+        if (!ms) return '--';
+        return new Date(ms).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'Africa/Johannesburg'
+        });
+      }
+
+      function formatSastDateTime(isoStr) {
+        const d = new Date(isoStr);
+        const datePart = d.toLocaleDateString('en-GB', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          timeZone: 'Africa/Johannesburg'
+        });
+        const timePart = d.toLocaleTimeString('en-GB', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'Africa/Johannesburg'
+        });
+        return `${datePart} • ${timePart} SAST`;
+      }
+
+      function formatRelativeAgo(ms) {
+        if (!ms) return 'Never';
+        const diffSec = Math.max(0, Math.floor((nowMs() - ms) / 1000));
+        if (diffSec < 60) return `${diffSec}s ago`;
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        return `${Math.floor(diffHr / 24)}d ago`;
+      }
+
+      function formatCountdown(seconds) {
+        const clamped = Math.max(0, Math.floor(seconds));
+        const days = Math.floor(clamped / 86400);
+        const hrs = Math.floor((clamped % 86400) / 3600);
+        const mins = Math.floor((clamped % 3600) / 60);
+        const secs = clamped % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return days > 0 ? `${days}d ${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      }
+
+      function showToast(message, tone) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        const palette = {
+          emerald: 'border-emerald-400/50 bg-emerald-950/95 text-emerald-200',
+          rose: 'border-rose-400/50 bg-rose-950/95 text-rose-200',
+          gold: 'border-white/25 bg-zinc-950/95 text-white'
+        };
+        el.className = `pointer-events-none fixed top-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl backdrop-blur-md transition-all ${palette[tone] || palette.gold}`;
+        el.textContent = message;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3200);
+      }
+
+      function evaluateClientLicense(email) {
+        const clean = (email || '').trim().toLowerCase();
+        if (!clean) return { active: false, reason: 'NONE', record: null, daysLeft: 0 };
+        const rec = clients.find(c => c.email === clean);
+        if (!rec) return { active: false, reason: 'UNKNOWN', record: null, daysLeft: 0 };
+        if (rec.status === 'REVOKED') return { active: false, reason: 'REVOKED', record: rec, daysLeft: 0 };
+        if (rec.status !== 'APPROVED' || !rec.expiresAt) return { active: false, reason: 'PENDING', record: rec, daysLeft: 0 };
+        const remMs = rec.expiresAt - nowMs();
+        if (remMs <= 0) return { active: false, reason: 'EXPIRED', record: rec, daysLeft: 0 };
+        const daysLeft = Math.max(1, Math.ceil(remMs / (24 * 60 * 60 * 1000)));
+        return { active: true, reason: 'ACTIVE', record: rec, daysLeft };
+      }
+
+      function approveClientFor90DaysAndOpenDashboard(email) {
+        const clean = (email || '').trim().toLowerCase();
+        if (!clean) return;
+        const t = nowMs();
+        let rec = clients.find(c => c.email === clean);
+        const alreadyActive = Boolean(rec && rec.status === 'APPROVED' && rec.expiresAt && t < rec.expiresAt);
+
+        if (!rec) {
+          rec = { email: clean, status: 'APPROVED', approvedAt: t, expiresAt: t + NINETY_DAYS_MS, loginCount: 1, lastActiveAt: t };
+          clients.push(rec);
+        } else {
+          rec.status = 'APPROVED';
+          if (!alreadyActive) {
+            rec.approvedAt = t;
+            rec.expiresAt = t + NINETY_DAYS_MS;
+          }
+          rec.lastActiveAt = t;
+        }
+        saveClients();
+        syncClientToCloud(rec);
+
+        activeSessionEmail = clean;
+        activeView = 'signals';
+        isAdminMode = false;
+        adminUnlocked = false;
+        closeAdminModals();
+        syncViews();
+        renderPairBar();
+        renderEventsView();
+
+        showToast(
+          alreadyActive
+            ? `${clean} already approved (90d pass active). Opened Signal Dashboard.`
+            : `${clean} approved for 90 days. Opened Signal Dashboard.`,
+          'emerald'
+        );
+      }
+
+      function renewClient90DaysAndOpenDashboard(email) {
+        const clean = (email || '').trim().toLowerCase();
+        const rec = clients.find(c => c.email === clean);
+        if (!rec) return;
+        const t = nowMs();
+        const base = rec.expiresAt && rec.expiresAt > t ? rec.expiresAt : t;
+        rec.status = 'APPROVED';
+        if (!rec.approvedAt) rec.approvedAt = t;
+        rec.expiresAt = base + NINETY_DAYS_MS;
+        rec.lastActiveAt = t;
+        saveClients();
+        syncClientToCloud(rec);
+
+        activeSessionEmail = clean;
+        activeView = 'signals';
+        isAdminMode = false;
+        adminUnlocked = false;
+        closeAdminModals();
+        syncViews();
+        renderPairBar();
+        renderEventsView();
+        showToast(`Renewed ${clean} (+90 days). Opened Signal Dashboard.`, 'emerald');
+      }
+
+      function revokeClient(email) {
+        const clean = (email || '').trim().toLowerCase();
+        const rec = clients.find(c => c.email === clean);
+        if (!rec) return;
+        rec.status = 'REVOKED';
+        saveClients();
+        syncClientToCloud(rec);
+        if (activeSessionEmail === clean) {
+          activeSessionEmail = null;
+          activeView = 'gate';
+          syncViews();
+        }
+        if (adminUnlocked) renderAdminClients();
+        showToast(`Revoked access for ${clean}.`, 'rose');
+      }
+
+      function deleteClient(email) {
+        const clean = (email || '').trim().toLowerCase();
+        clients = clients.filter(c => c.email !== clean);
+        saveClients();
+        removeClientFromCloud(clean);
+        if (activeSessionEmail === clean) {
+          activeSessionEmail = null;
+          activeView = 'gate';
+          syncViews();
+        }
+        if (adminUnlocked) renderAdminClients();
+        showToast(`Removed ${clean}.`, 'gold');
+      }
+
+      function switchUserToGate() {
+        activeSessionEmail = null;
+        activeView = 'gate';
+        isAdminMode = false;
+        activeSignalTint = 'NEUTRAL';
+        applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+        syncViews();
+        showToast('Switched to manual sign-in.', 'gold');
+      }
+
+      function parseNum(val) {
+        if (val === null || val === undefined) return null;
+        const cleaned = String(val).replace(/[^0-9.-]/g, '');
+        if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+        const n = parseFloat(cleaned);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function computeVaultDirection(ev, pair) {
+        const act = parseNum(ev.actual);
+        const fcst = parseNum(ev.forecast);
+        const prev = parseNum(ev.previous);
+
+        let strength = 'NEUTRAL';
+        if (act !== null && fcst !== null) {
+          if (act > fcst) strength = 'STRONG';
+          else if (act < fcst) strength = 'WEAK';
+        }
+        if (strength === 'NEUTRAL' && fcst !== null && prev !== null) {
+          if (fcst > prev) strength = 'STRONG';
+          else if (fcst < prev) strength = 'WEAK';
+        }
+        if (strength === 'NEUTRAL' && act !== null && prev !== null) {
+          if (act > prev) strength = 'STRONG';
+          else if (act < prev) strength = 'WEAK';
+        }
+        if (strength === 'NEUTRAL') {
+          const seedStr = `${ev.id || ''}|${ev.title || ''}|${pair}`;
+          let hash = 0;
+          for (let i = 0; i < seedStr.length; i++) hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+          strength = hash % 2 === 0 ? 'STRONG' : 'WEAK';
+        }
+
+        const isUsdQuote = pair.endsWith('USD');
+        const isUsdBase = pair.startsWith('USD');
+        if (ev.currency === 'USD') {
+          if (isUsdQuote) return strength === 'STRONG' ? 'SELL' : 'BUY';
+          if (isUsdBase) return strength === 'STRONG' ? 'BUY' : 'SELL';
+        }
+        if (pair.startsWith(ev.currency)) return strength === 'STRONG' ? 'BUY' : 'SELL';
+        if (pair.endsWith(ev.currency)) return strength === 'STRONG' ? 'SELL' : 'BUY';
+        return strength === 'STRONG' ? 'BUY' : 'SELL';
+      }
+
+      function syncViews() {
+        const gateView = document.getElementById('gate-view');
+        const signalsView = document.getElementById('signals-view');
+        const licChip = document.getElementById('header-license-chip');
+        const licLabel = document.getElementById('header-license-label');
+        const switchBtn = document.getElementById('header-switch-user-btn');
+        const statusBox = document.getElementById('gate-status-box');
+        const savedSection = document.getElementById('saved-emails-section');
+        const savedChips = document.getElementById('saved-emails-chips');
+
+        if (clients.length > 0) {
+          savedSection.classList.remove('hidden');
+          savedChips.innerHTML = clients
+            .map(c => {
+              const lic = evaluateClientLicense(c.email);
+              const tag = lic.active ? `${lic.daysLeft}d left` : lic.reason === 'EXPIRED' ? 'Expired' : c.status === 'REVOKED' ? 'Revoked' : 'Pending';
+              return `
+                <button
+                  type="button"
+                  data-action="select-saved-email"
+                  data-email="${escapeAttr(c.email)}"
+                  class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-black/75 px-3 py-1.5 font-mono-num text-[11px] text-slate-200 transition hover:border-white/40 hover:text-white"
+                >
+                  <span>${escapeHtml(c.email)}</span>
+                  <span class="theme-pill rounded px-1.5 py-0.5 text-[10px] uppercase">${tag}</span>
+                </button>
+              `;
+            })
+            .join('');
+        } else {
+          savedSection.classList.add('hidden');
+        }
+
+        const lic = evaluateClientLicense(activeSessionEmail);
+        const showDashboard = activeView === 'signals' && !isAdminMode && lic.active;
+
+        if (showDashboard) {
+          gateView.classList.add('hidden');
+          signalsView.classList.remove('hidden');
+          licChip.classList.remove('hidden');
+          licChip.classList.add('inline-flex');
+          licLabel.textContent = `${lic.daysLeft}D / 90D ACTIVE`;
+          switchBtn.classList.remove('hidden');
+
+          document.getElementById('session-client-email').textContent = activeSessionEmail;
+          document.getElementById('session-days-left').textContent = `${lic.daysLeft} Days`;
+          document.getElementById('session-approved-date').textContent = formatShortDate(lic.record.approvedAt);
+          document.getElementById('session-expiry-date').textContent = formatShortDate(lic.record.expiresAt);
+        } else {
+          activeView = 'gate';
+          isAdminMode = false;
+          activeSignalTint = 'NEUTRAL';
+          applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+          gateView.classList.remove('hidden');
+          signalsView.classList.add('hidden');
+          switchBtn.classList.add('hidden');
+
+          if (activeSessionEmail) {
+            licChip.classList.remove('hidden');
+            licChip.classList.add('inline-flex');
+            if (lic.reason === 'PENDING') {
+              licLabel.textContent = 'PENDING APPROVAL';
+              statusBox.innerHTML = `
+                <div class="theme-accent-text font-bold">Pending 90-Day Approval: ${escapeHtml(activeSessionEmail)}</div>
+                <p class="mt-1 text-sub">Recorded. Open <strong class="text-main">Admin</strong> above to approve once for <strong class="theme-accent-text">90 calendar days</strong> and open the signal dashboard.</p>
+              `;
+            } else if (lic.reason === 'EXPIRED') {
+              licLabel.textContent = '90D EXPIRED';
+              statusBox.innerHTML = `
+                <div class="font-bold text-rose-400">90-Day Pass Expired: ${escapeHtml(activeSessionEmail)}</div>
+                <p class="mt-1 text-sub">Expired on <strong class="text-main">${formatShortDate(lic.record.expiresAt)}</strong>. Renew in Admin (+90d) to continue.</p>
+              `;
+            } else {
+              licLabel.textContent = 'REVOKED';
+              statusBox.innerHTML = `
+                <div class="font-bold text-rose-400">Access Revoked: ${escapeHtml(activeSessionEmail)}</div>
+                <p class="mt-1 text-sub">This email is currently revoked in Admin.</p>
+              `;
+            }
+          } else {
+            licChip.classList.add('hidden');
+            licChip.classList.remove('inline-flex');
+            statusBox.innerHTML = `Enter a client email above to verify or register a 90-day pass. No session is restored automatically on load or refresh.`;
+          }
+        }
+      }
+
+      function renderPairBar() {
+        const container = document.getElementById('pair-selector-group');
+        const heading = document.getElementById('active-pair-heading');
+        if (heading) heading.textContent = selectedPair;
+        if (!container) return;
+
+        container.innerHTML = PAIRS.map(pair => {
+          const active = pair === selectedPair;
+          const cls = active ? 'theme-accent-btn border-transparent font-extrabold' : 'surface-inset text-sub hover:opacity-90 font-semibold';
+          return `<button type="button" data-action="select-pair" data-pair="${pair}" class="rounded-xl border px-3.5 py-2 font-mono-num text-xs transition ${cls}">${pair}</button>`;
+        }).join('');
+      }
+
+      function renderEventsView() {
+        const lic = evaluateClientLicense(activeSessionEmail);
+        if (activeView !== 'signals' || isAdminMode || !lic.active) {
+          activeSignalTint = 'NEUTRAL';
+          applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+          return;
+        }
+
+        const skippedBadge = document.getElementById('skipped-filter-badge');
+        if (skippedBadge) skippedBadge.textContent = `Non-Important Skipped: ${skippedCount}`;
+
+        const allEvents = getVaultEvents();
+        const highImpact = allEvents
+          .filter(ev => Number(ev.importance) === 3)
+          .sort((a, b) => new Date(a.releaseIso).getTime() - new Date(b.releaseIso).getTime());
+
+        const t = nowMs();
+        const upcoming = [];
+        const released = [];
+
+        for (const ev of highImpact) {
+          const diffSec = Math.floor((new Date(ev.releaseIso).getTime() - t) / 1000);
+          if (diffSec > 0) upcoming.push({ ev, diffSec });
+          else released.push({ ev, diffSec });
+        }
+
+        const countBadge = document.getElementById('upcoming-count-badge');
+        if (countBadge) countBadge.textContent = `${upcoming.length} Upcoming`;
+
+        let activeTint = 'NEUTRAL';
+        for (const item of upcoming) {
+          if (item.diffSec <= UNLOCK_WINDOW_SEC) {
+            const dir = computeVaultDirection(item.ev, selectedPair);
+            if (dir === 'BUY' || dir === 'SELL') {
+              activeTint = dir;
+              break;
+            }
+          }
+        }
+        if (activeTint === 'NEUTRAL' && released.length > 0) {
+          const latestReleased = released.slice().sort((a, b) => new Date(b.ev.releaseIso).getTime() - new Date(a.ev.releaseIso).getTime())[0];
+          const latestDir = computeVaultDirection(latestReleased.ev, selectedPair);
+          if (latestDir === 'BUY' || latestDir === 'SELL') activeTint = latestDir;
+        }
+        activeSignalTint = activeTint;
+        applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+
+        const upcomingGrid = document.getElementById('upcoming-events-grid');
+        if (upcomingGrid) {
+          if (upcoming.length === 0) {
+            upcomingGrid.innerHTML = `<div class="glass-panel col-span-full p-6 text-center text-xs text-dim">No upcoming High-Impact (3-Bull) events after the current SAST time.</div>`;
+          } else {
+            upcomingGrid.innerHTML = upcoming
+              .map(({ ev, diffSec }) => {
+                const isUnlocked = diffSec <= UNLOCK_WINDOW_SEC;
+                const dir = isUnlocked ? computeVaultDirection(ev, selectedPair) : 'LOCKED';
+                let glowClass = '';
+                let badgeHtml = `<span class="theme-pill rounded-lg border px-3 py-1.5 font-mono-num text-xs font-bold">UNLOCKS 1H BEFORE</span>`;
+
+                if (isUnlocked) {
+                  if (dir === 'BUY') {
+                    glowClass = 'signal-glow-buy';
+                    badgeHtml = `<span class="rounded-lg border border-[#00FF66]/75 bg-[#00FF66]/15 px-3.5 py-1.5 font-mono-num text-xs font-extrabold tracking-wider text-[#00FF66]">BUY ${escapeHtml(selectedPair)}</span>`;
+                  } else if (dir === 'SELL') {
+                    glowClass = 'signal-glow-sell';
+                    badgeHtml = `<span class="rounded-lg border border-[#FF1E42]/75 bg-[#FF1E42]/15 px-3.5 py-1.5 font-mono-num text-xs font-extrabold tracking-wider text-[#FF1E42]">SELL ${escapeHtml(selectedPair)}</span>`;
+                  }
+                }
+
+                return `
+                  <article class="glass-panel ${glowClass} p-5">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="theme-pill rounded-md border px-2 py-0.5 font-mono-num text-[11px] font-bold">${escapeHtml(ev.currency)}</span>
+                          <span class="font-mono-num text-[11px] text-rose-400">&#x1F402;&#x1F402;&#x1F402; HIGH</span>
+                        </div>
+                        <h4 class="text-main mt-2 text-base font-bold">${escapeHtml(ev.title)}</h4>
+                        <p class="text-dim mt-0.5 font-mono-num text-xs">${escapeHtml(formatSastDateTime(ev.releaseIso))}</p>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-dim font-mono-num text-[10px] uppercase">Countdown</div>
+                        <div class="text-main mt-0.5 font-mono-num text-sm font-extrabold">${formatCountdown(diffSec)}</div>
+                      </div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3.5">
+                      <span class="text-dim font-mono-num text-[11px]">${isUnlocked ? '1H Window Active' : 'Locked Until -1:00:00'}</span>
+                      ${badgeHtml}
+                    </div>
+                  </article>
+                `;
+              })
+              .join('');
+          }
+        }
+
+        const releasedGrid = document.getElementById('released-events-grid');
+        const releasedBadge = document.getElementById('released-count-badge');
+        if (releasedBadge) releasedBadge.textContent = `${released.length} Released`;
+        if (releasedGrid) {
+          releasedGrid.innerHTML = released
+            .slice()
+            .sort((a, b) => new Date(b.ev.releaseIso).getTime() - new Date(a.ev.releaseIso).getTime())
+            .map(({ ev }) => {
+              const resolvedDir = computeVaultDirection(ev, selectedPair) === 'SELL' ? 'SELL' : 'BUY';
+              const isBuy = resolvedDir === 'BUY';
+              const cardToneClass = isBuy ? 'border-[#00FF66]/50 bg-[#00FF66]/[0.05]' : 'border-[#FF1E42]/50 bg-[#FF1E42]/[0.05]';
+              const badgeToneClass = isBuy ? 'border-[#00FF66]/75 bg-[#00FF66]/15 text-[#00FF66]' : 'border-[#FF1E42]/75 bg-[#FF1E42]/15 text-[#FF1E42]';
+              return `
+                <div class="glass-elevated flex items-center justify-between gap-3 border px-4 py-3 ${cardToneClass}">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="surface-inset text-main rounded border px-1.5 py-0.5 font-mono-num text-[10px] font-bold">${escapeHtml(ev.currency)}</span>
+                      <span class="text-main text-xs font-bold">${escapeHtml(ev.title)}</span>
+                    </div>
+                    <div class="text-dim mt-0.5 font-mono-num text-[10px]">${escapeHtml(formatSastDateTime(ev.releaseIso))}</div>
+                  </div>
+                  <span class="shrink-0 rounded-lg border px-2.5 py-1 font-mono-num text-[10px] font-extrabold tracking-wider ${badgeToneClass}">
+                    RELEASED: ${resolvedDir} ${escapeHtml(selectedPair)}
+                  </span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      function syncVaultTabUi() {
+        const tabClients = document.getElementById('vault-tab-clients');
+        const tabEvents = document.getElementById('vault-tab-events');
+        const panelClients = document.getElementById('vault-panel-clients');
+        const panelEvents = document.getElementById('vault-panel-events');
+        const inactiveClass = 'rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono-num text-xs font-bold text-slate-300 hover:text-white';
+        const activeClass = 'theme-pill rounded-lg border px-3.5 py-1.5 font-mono-num text-xs font-bold';
+
+        if (activeVaultTab === 'events') {
+          tabEvents.className = activeClass;
+          tabClients.className = inactiveClass;
+          panelEvents.classList.remove('hidden');
+          panelClients.classList.add('hidden');
+          renderAdminEvents();
+        } else {
+          activeVaultTab = 'clients';
+          tabClients.className = activeClass;
+          tabEvents.className = inactiveClass;
+          panelClients.classList.remove('hidden');
+          panelEvents.classList.add('hidden');
+          renderAdminClients();
+        }
+        updateSyncIndicators();
+      }
+
+      function openAdminAuthModal() {
+        const authModal = document.getElementById('admin-auth-modal');
+        const passInput = document.getElementById('admin-password-input');
+        if (adminUnlocked) {
+          openAdminConsoleModal();
+          return;
+        }
+        if (passInput) passInput.value = '';
+        authModal.classList.add('is-open');
+        if (passInput) setTimeout(() => passInput.focus(), 40);
+      }
+
+      function closeAdminAuthModal() {
+        document.getElementById('admin-auth-modal').classList.remove('is-open');
+      }
+
+      function openAdminConsoleModal() {
+        closeAdminAuthModal();
+        isAdminMode = true;
+        document.getElementById('admin-drawer-modal').classList.add('is-open');
+        syncVaultTabUi();
+      }
+
+      function closeAdminModals() {
+        closeAdminAuthModal();
+        document.getElementById('admin-drawer-modal').classList.remove('is-open');
+      }
+
+      function lockAdminConsole() {
+        adminUnlocked = false;
+        isAdminMode = false;
+        closeAdminModals();
+        document.getElementById('admin-clients-list').innerHTML = '';
+        document.getElementById('admin-events-list').innerHTML = '';
+        syncViews();
+        renderEventsView();
+        showToast('Admin & Vault locked.', 'gold');
+      }
+
+      function renderAdminClients() {
+        const listEl = document.getElementById('admin-clients-list');
+        const countEl = document.getElementById('admin-client-count');
+        if (!listEl || !countEl) return;
+        countEl.textContent = `${clients.length} ${clients.length === 1 ? 'Email' : 'Emails'}`;
+
+        if (clients.length === 0) {
+          listEl.innerHTML = `<div class="rounded-xl border border-white/10 bg-black/50 p-4 text-xs text-slate-400">No client emails recorded yet. Enter an email above to approve for 90 days.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = clients
+          .map(c => {
+            const lic = evaluateClientLicense(c.email);
+            let statusBadge = '<span class="rounded bg-amber-400/15 px-2 py-0.5 font-mono-num text-[10px] font-bold text-amber-300">PENDING</span>';
+            if (lic.active) statusBadge = `<span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[10px] font-bold text-emerald-300">ACTIVE (${lic.daysLeft}d left)</span>`;
+            else if (lic.reason === 'EXPIRED') statusBadge = '<span class="rounded bg-rose-500/15 px-2 py-0.5 font-mono-num text-[10px] font-bold text-rose-300">EXPIRED</span>';
+            else if (c.status === 'REVOKED') statusBadge = '<span class="rounded bg-rose-500/15 px-2 py-0.5 font-mono-num text-[10px] font-bold text-rose-300">REVOKED</span>';
+
+            return `
+              <div class="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-black/70 p-4 sm:flex-row sm:items-center">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono-num text-xs font-bold text-white">${escapeHtml(c.email)}</span>
+                    ${statusBadge}
+                  </div>
+                  <div class="font-mono-num text-[11px] text-slate-400">
+                    Logins: <strong class="text-slate-200">${c.loginCount || 0}</strong> &bull;
+                    Last Active: <strong class="text-slate-200">${escapeHtml(formatRelativeAgo(c.lastActiveAt))}</strong> &bull;
+                    Expires: <strong class="theme-accent-text">${c.expiresAt ? escapeHtml(formatShortDate(c.expiresAt)) : 'Not set'}</strong>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" data-action="admin-approve-90d" data-email="${escapeAttr(c.email)}" class="rounded-lg bg-emerald-400 px-3 py-1.5 font-mono-num text-[11px] font-extrabold text-black transition hover:bg-emerald-300">Approve (90d)</button>
+                  <button type="button" data-action="admin-renew-90d" data-email="${escapeAttr(c.email)}" class="theme-pill rounded-lg border px-3 py-1.5 font-mono-num text-[11px] font-bold transition hover:brightness-110">+90d Renew</button>
+                  <button type="button" data-action="admin-revoke" data-email="${escapeAttr(c.email)}" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-mono-num text-[11px] font-bold text-rose-300 transition hover:bg-rose-500/20">Revoke</button>
+                  <button type="button" data-action="admin-remove" data-email="${escapeAttr(c.email)}" class="rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1.5 font-mono-num text-[11px] text-slate-300 transition hover:text-white">Remove</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAdminEvents() {
+        const listEl = document.getElementById('admin-events-list');
+        if (!listEl) return;
+        const allEvents = getVaultEvents();
+
+        listEl.innerHTML = allEvents
+          .map(ev => {
+            const imp = Number(ev.importance) || 3;
+            const dir = computeVaultDirection(ev, selectedPair);
+            return `
+              <div class="rounded-xl border border-white/10 bg-black/70 p-4 space-y-3" data-event-id="${escapeAttr(ev.id)}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="theme-accent-text font-mono-num text-xs font-bold">${escapeHtml(ev.currency)}</span>
+                    <span class="ml-1.5 text-sm font-bold text-white">${escapeHtml(ev.title)}</span>
+                    <span class="ml-2 font-mono-num text-[11px] text-slate-400">${escapeHtml(formatSastDateTime(ev.releaseIso))}</span>
+                  </div>
+                  <span class="rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-0.5 font-mono-num text-[11px] font-bold text-emerald-300">${selectedPair}: ${dir}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div>
+                    <label class="mb-1 block font-mono-num text-[10px] uppercase text-slate-400">Previous</label>
+                    <input type="text" data-field="previous" value="${escapeAttr(ev.previous)}" class="w-full rounded-lg border border-white/15 bg-black px-2.5 py-1.5 font-mono-num text-xs text-white outline-none focus:border-white/40" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block font-mono-num text-[10px] uppercase text-slate-400">Forecast</label>
+                    <input type="text" data-field="forecast" value="${escapeAttr(ev.forecast)}" class="w-full rounded-lg border border-white/15 bg-black px-2.5 py-1.5 font-mono-num text-xs text-white outline-none focus:border-white/40" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block font-mono-num text-[10px] uppercase text-slate-400">Actual</label>
+                    <input type="text" data-field="actual" value="${escapeAttr(ev.actual)}" placeholder="Pending" class="w-full rounded-lg border border-white/15 bg-black px-2.5 py-1.5 font-mono-num text-xs text-white outline-none focus:border-white/40" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block font-mono-num text-[10px] uppercase text-slate-400">Importance</label>
+                    <select data-field="importance" class="w-full rounded-lg border border-white/15 bg-black px-2.5 py-1.5 font-mono-num text-xs text-white outline-none focus:border-white/40">
+                      <option value="3" ${imp === 3 ? 'selected' : ''}>3 Bulls (High)</option>
+                      <option value="2" ${imp === 2 ? 'selected' : ''}>2 Bulls (Skip)</option>
+                      <option value="1" ${imp === 1 ? 'selected' : ''}>1 Bull (Skip)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button type="button" data-action="test-1h-unlock" data-event-id="${escapeAttr(ev.id)}" class="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 font-mono-num text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-400/20">Test 1H Unlock</button>
+                  <button type="button" data-action="save-event-row" data-event-id="${escapeAttr(ev.id)}" class="theme-pill rounded-lg border px-3.5 py-1.5 font-mono-num text-[11px] font-bold transition hover:brightness-110">Save Vault Data</button>
+                  <button type="button" data-action="delete-event-row" data-event-id="${escapeAttr(ev.id)}" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-mono-num text-[11px] font-bold text-rose-300 transition hover:bg-rose-500/20">Delete</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function updateClock() {
+        const d = new Date(nowMs());
+        const clockEl = document.getElementById('header-clock');
+        const dateEl = document.getElementById('header-date');
+        if (clockEl) {
+          clockEl.textContent = `${d.toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            timeZone: 'Africa/Johannesburg'
+          })} SAST`;
+        }
+        if (dateEl) {
+          dateEl.textContent = d
+            .toLocaleDateString('en-GB', {
+              weekday: 'short',
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'Africa/Johannesburg'
+            })
+            .toUpperCase();
+        }
+      }
+
+      function initBatmanCanvas() {
+        const canvas = document.getElementById('batmanCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resize() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        const bats = Array.from({ length: 14 }, (_, i) => ({
+          x: Math.random() * Math.max(width, 600),
+          y: 60 + Math.random() * Math.max(height - 120, 320),
+          vx: (0.75 + Math.random() * 1.35) * (i % 2 === 0 ? 1 : -1),
+          vy: (Math.random() - 0.5) * 0.45,
+          scale: 0.55 + Math.random() * 0.72,
+          wingPhase: Math.random() * Math.PI * 2,
+          wingSpeed: 0.09 + Math.random() * 0.06,
+          alpha: 0.25 + Math.random() * 0.35
+        }));
+
+        function getPalette() {
+          const bg = BG_THEMES[selectedBgTheme] || BG_THEMES.black;
+          if (activeSignalTint === 'BUY') {
+            return {
+              bg: bg.voidColor,
+              fill: bg.lightMode ? 'rgba(0, 185, 72, 0.24)' : 'rgba(0, 255, 102, 0.26)',
+              stroke: bg.lightMode ? 'rgba(0, 140, 54, 0.78)' : 'rgba(0, 255, 102, 0.68)',
+              glow: 'rgba(0, 255, 102, 0.36)',
+              wash: 'rgba(0, 255, 102, 0.05)'
+            };
+          }
+          if (activeSignalTint === 'SELL') {
+            return {
+              bg: bg.voidColor,
+              fill: bg.lightMode ? 'rgba(220, 20, 55, 0.24)' : 'rgba(255, 30, 66, 0.28)',
+              stroke: bg.lightMode ? 'rgba(180, 10, 40, 0.8)' : 'rgba(255, 30, 66, 0.7)',
+              glow: 'rgba(255, 30, 66, 0.38)',
+              wash: 'rgba(255, 30, 66, 0.055)'
+            };
+          }
+          const t = THEMES[selectedTheme] || THEMES.gold;
+          return {
+            bg: bg.voidColor,
+            fill: bg.lightMode ? 'rgba(15, 23, 42, 0.16)' : t.batFill,
+            stroke: bg.lightMode ? 'rgba(15, 23, 42, 0.45)' : t.batStroke,
+            glow: t.batGlow,
+            wash: t.wash
+          };
+        }
+
+        function drawBat(b, pal) {
+          const flap = Math.sin(b.wingPhase) * 14;
+          const dirSign = b.vx >= 0 ? 1 : -1;
+
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.scale(b.scale * dirSign, b.scale);
+          ctx.globalAlpha = b.alpha;
+          ctx.shadowColor = pal.glow;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = pal.fill;
+          ctx.strokeStyle = pal.stroke;
+          ctx.lineWidth = 1.4;
+
+          ctx.beginPath();
+          ctx.moveTo(0, -6);
+          ctx.lineTo(3, -13);
+          ctx.lineTo(5.5, -7);
+          ctx.lineTo(9, -6);
+          ctx.quadraticCurveTo(26, -18 + flap, 48, -6 + flap * 1.2);
+          ctx.quadraticCurveTo(38, 4 + flap * 0.6, 30, 2 + flap * 0.4);
+          ctx.quadraticCurveTo(22, 10, 15, 5);
+          ctx.quadraticCurveTo(8, 12, 0, 14);
+          ctx.quadraticCurveTo(-8, 12, -15, 5);
+          ctx.quadraticCurveTo(-22, 10, -30, 2 + flap * 0.4);
+          ctx.quadraticCurveTo(-38, 4 + flap * 0.6, -48, -6 + flap * 1.2);
+          ctx.quadraticCurveTo(-26, -18 + flap, -9, -6);
+          ctx.lineTo(-5.5, -7);
+          ctx.lineTo(-3, -13);
+          ctx.closePath();
+
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function tick() {
+          const pal = getPalette();
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(0, 0, width, height);
+
+          if (pal.wash !== 'rgba(0, 0, 0, 0)') {
+            ctx.fillStyle = pal.wash;
+            ctx.fillRect(0, 0, width, height);
+          }
+
+          for (const b of bats) {
+            b.x += b.vx;
+            b.y += b.vy + Math.sin(b.wingPhase * 0.5) * 0.25;
+            b.wingPhase += b.wingSpeed;
+
+            if (b.x > width + 80) b.x = -80;
+            if (b.x < -80) b.x = width + 80;
+            if (b.y < 40) {
+              b.y = 40;
+              b.vy = Math.abs(b.vy);
+            }
+            if (b.y > height - 40) {
+              b.y = height - 40;
+              b.vy = -Math.abs(b.vy);
+            }
+
+            drawBat(b, pal);
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function handleAction(action, targetEl) {
+        const email = targetEl ? targetEl.getAttribute('data-email') : null;
+        const pair = targetEl ? targetEl.getAttribute('data-pair') : null;
+        const eventId = targetEl ? targetEl.getAttribute('data-event-id') : null;
+        const themeKey = targetEl ? targetEl.getAttribute('data-theme') : null;
+        const bgKey = targetEl ? targetEl.getAttribute('data-bg') : null;
+        const tabKey = targetEl ? targetEl.getAttribute('data-tab') : null;
+
+        if (action === 'set-bg') {
+          if (BG_THEMES[bgKey]) {
+            selectedBgTheme = bgKey;
+            localStorage.setItem(STORAGE_KEYS.BG_THEME, selectedBgTheme);
+            applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+            showToast(`Background switched to ${bgKey.toUpperCase()}.`, 'gold');
+          }
+        } else if (action === 'set-theme') {
+          if (THEMES[themeKey]) {
+            selectedTheme = themeKey;
+            localStorage.setItem(STORAGE_KEYS.THEME, selectedTheme);
+            applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+            showToast(`Accent theme switched to ${themeKey.toUpperCase()}.`, 'gold');
+          }
+        } else if (action === 'switch-user') {
+          switchUserToGate();
+        } else if (action === 'open-admin') {
+          openAdminAuthModal();
+        } else if (action === 'close-admin-auth') {
+          closeAdminAuthModal();
+        } else if (action === 'lock-admin') {
+          lockAdminConsole();
+        } else if (action === 'vault-tab') {
+          if (!adminUnlocked) return;
+          activeVaultTab = tabKey === 'events' ? 'events' : 'clients';
+          syncVaultTabUi();
+        } else if (action === 'select-saved-email') {
+          const inp = document.getElementById('client-email-input');
+          if (inp && email) {
+            inp.value = email;
+            inp.focus();
+            showToast(`Selected ${email}. Click Activate 90-Day Pass.`, 'gold');
+          }
+        } else if (action === 'select-pair') {
+          if (PAIRS.includes(pair)) {
+            selectedPair = pair;
+            localStorage.setItem(STORAGE_KEYS.PAIR, selectedPair);
+            renderPairBar();
+            renderEventsView();
+            if (adminUnlocked && activeVaultTab === 'events') renderAdminEvents();
+          }
+        } else if (action === 'toggle-importance-info') {
+          showToast('Strict filter active: High-Importance (3-Bull) events only.', 'gold');
+        } else if (action === 'sync-calendar') {
+          renderEventsView();
+          initDefaultFirebasePersistence();
+          showToast('Calendar & cloud sync refreshed (Dec 2026 SAST).', 'emerald');
+        } else if (action === 'admin-approve-90d') {
+          if (!adminUnlocked || !email) return;
+          approveClientFor90DaysAndOpenDashboard(email);
+        } else if (action === 'admin-renew-90d') {
+          if (!adminUnlocked || !email) return;
+          renewClient90DaysAndOpenDashboard(email);
+        } else if (action === 'admin-revoke') {
+          if (!adminUnlocked || !email) return;
+          revokeClient(email);
+        } else if (action === 'admin-remove') {
+          if (!adminUnlocked || !email) return;
+          deleteClient(email);
+        } else if (action === 'save-event-row') {
+          if (!adminUnlocked || !eventId) return;
+          const card = targetEl.closest('[data-event-id]');
+          let list = getVaultEvents();
+          const ev = list.find(item => item.id === eventId);
+          if (!card || !ev) return;
+
+          const prevVal = card.querySelector('[data-field="previous"]').value.trim();
+          const fcstVal = card.querySelector('[data-field="forecast"]').value.trim();
+          const actVal = card.querySelector('[data-field="actual"]').value.trim();
+          const impVal = parseInt(card.querySelector('[data-field="importance"]').value, 10) || 3;
+
+          if (impVal !== 3) {
+            list = list.filter(item => item.id !== eventId);
+            skippedCount += 1;
+            saveVaultEvents(list);
+            saveSkippedCount();
+            renderAdminEvents();
+            renderEventsView();
+            showToast(`Non-important event skipped (${skippedCount} total).`, 'gold');
+            return;
+          }
+
+          ev.previous = prevVal;
+          ev.forecast = fcstVal;
+          ev.actual = actVal;
+          ev.importance = 3;
+          saveVaultEvents(list);
+          renderAdminEvents();
+          renderEventsView();
+          showToast(`Saved vault figures for ${ev.title}.`, 'emerald');
+        } else if (action === 'delete-event-row') {
+          if (!adminUnlocked || !eventId) return;
+          const list = getVaultEvents().filter(item => item.id !== eventId);
+          saveVaultEvents(list);
+          renderAdminEvents();
+          renderEventsView();
+          showToast('Event removed from vault.', 'gold');
+        } else if (action === 'test-1h-unlock') {
+          if (!adminUnlocked || !eventId) return;
+          const list = getVaultEvents();
+          const ev = list.find(item => item.id === eventId);
+          if (!ev) return;
+          ev.releaseIso = new Date(nowMs() + 35 * 60 * 1000).toISOString();
+          saveVaultEvents(list);
+          renderAdminEvents();
+          renderEventsView();
+          showToast(`${ev.title} moved inside 1-hour unlock window.`, 'emerald');
+        } else if (action === 'record-skipped-non-important') {
+          if (!adminUnlocked) return;
+          skippedCount += 1;
+          saveSkippedCount();
+          renderEventsView();
+          showToast(`Skipped non-important event (${skippedCount} total).`, 'gold');
+        }
+      }
+
+      function handleClientSignInSubmit(e) {
+        if (e) e.preventDefault();
+        const input = document.getElementById('client-email-input');
+        const email = (input.value || '').trim().toLowerCase();
+        if (!email) return;
+
+        const t = nowMs();
+        let rec = clients.find(c => c.email === email);
+        if (!rec) {
+          rec = { email, status: 'PENDING', approvedAt: null, expiresAt: null, loginCount: 1, lastActiveAt: t };
+          clients.push(rec);
+        } else {
+          rec.loginCount = (rec.loginCount || 0) + 1;
+          rec.lastActiveAt = t;
+        }
+        saveClients();
+        syncClientToCloud(rec);
+
+        const lic = evaluateClientLicense(email);
+        if (lic.active) {
+          activeSessionEmail = email;
+          activeView = 'signals';
+          isAdminMode = false;
+          adminUnlocked = false;
+          closeAdminModals();
+          syncViews();
+          renderPairBar();
+          renderEventsView();
+          showToast(`90-day pass active (${lic.daysLeft}d left).`, 'emerald');
+        } else {
+          activeSessionEmail = email;
+          activeView = 'gate';
+          isAdminMode = false;
+          syncViews();
+          if (adminUnlocked) renderAdminClients();
+        }
+      }
+
+      function handleAdminAuthSubmit(e) {
+        if (e) e.preventDefault();
+        const passInput = document.getElementById('admin-password-input');
+        if (passInput.value === ADMIN_SECRET) {
+          adminUnlocked = true;
+          passInput.value = '';
+          openAdminConsoleModal();
+          showToast('Admin & Vault unlocked.', 'gold');
+        } else {
+          passInput.value = '';
+          showToast('Invalid password.', 'rose');
+        }
+      }
+
+      function handleQuickApproveSubmit(e) {
+        if (e) e.preventDefault();
+        if (!adminUnlocked) return;
+        const emailInput = document.getElementById('admin-new-client-email');
+        const email = (emailInput.value || '').trim().toLowerCase();
+        if (!email) return;
+        emailInput.value = '';
+        approveClientFor90DaysAndOpenDashboard(email);
+      }
+
+      function handleAddEventSubmit(e) {
+        if (e) e.preventDefault();
+        if (!adminUnlocked) return;
+        const currency = document.getElementById('new-ev-currency').value || 'USD';
+        const title = (document.getElementById('new-ev-title').value || '').trim();
+        const releaseIso = (document.getElementById('new-ev-iso').value || '').trim();
+        const previous = (document.getElementById('new-ev-prev').value || '').trim();
+        const forecast = (document.getElementById('new-ev-fcst').value || '').trim();
+        const actual = (document.getElementById('new-ev-act').value || '').trim();
+        if (!title || !releaseIso) return;
+
+        const list = getVaultEvents();
+        list.push({ id: 'ev-' + Date.now(), currency, title, importance: 3, releaseIso, previous, forecast, actual });
+        saveVaultEvents(list);
+        document.getElementById('new-ev-title').value = '';
+        document.getElementById('new-ev-act').value = '';
+        renderAdminEvents();
+        renderEventsView();
+        showToast(`Added ${title} to vault.`, 'emerald');
+      }
+
+      document.getElementById('header-admin-btn').addEventListener('click', () => handleAction('open-admin', document.getElementById('header-admin-btn')));
+      document.getElementById('header-switch-user-btn').addEventListener('click', () => handleAction('switch-user', document.getElementById('header-switch-user-btn')));
+      document.getElementById('close-admin-auth-btn').addEventListener('click', () => handleAction('close-admin-auth', document.getElementById('close-admin-auth-btn')));
+      document.getElementById('lock-admin-btn').addEventListener('click', () => handleAction('lock-admin', document.getElementById('lock-admin-btn')));
+      document.getElementById('client-signin-form').addEventListener('submit', handleClientSignInSubmit);
+      document.getElementById('admin-auth-form').addEventListener('submit', handleAdminAuthSubmit);
+      document.getElementById('admin-quick-approve-form').addEventListener('submit', handleQuickApproveSubmit);
+      document.getElementById('admin-add-event-form').addEventListener('submit', handleAddEventSubmit);
+
+      document.getElementById('admin-auth-modal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeAdminAuthModal();
+      });
+      document.getElementById('admin-drawer-modal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) lockAdminConsole();
+      });
+
+      document.addEventListener('click', e => {
+        const target = e.target.closest('[data-action], button');
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+        if (action) handleAction(action, target);
+      });
+
+      document.addEventListener('submit', e => {
+        if (e.target && e.target.id === 'client-signin-form') handleClientSignInSubmit(e);
+        else if (e.target && e.target.id === 'admin-auth-form') handleAdminAuthSubmit(e);
+        else if (e.target && e.target.id === 'admin-quick-approve-form') handleQuickApproveSubmit(e);
+        else if (e.target && e.target.id === 'admin-add-event-form') handleAddEventSubmit(e);
+      });
+
+      window.addEventListener('online', () => initDefaultFirebasePersistence());
+      window.addEventListener('offline', () => {
+        cloudConnected = false;
+        updateSyncIndicators();
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        activeSessionEmail = null;
+        activeView = 'gate';
+        isAdminMode = false;
+        adminUnlocked = false;
+        activeSignalTint = 'NEUTRAL';
+
+        applyThemeAndSignalLighting(selectedTheme, activeSignalTint);
+        initBatmanCanvas();
+        updateClock();
+        syncViews();
+        renderPairBar();
+        renderEventsView();
+        initDefaultFirebasePersistence();
+
+        setInterval(() => {
+          updateClock();
+          renderEventsView();
+        }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
